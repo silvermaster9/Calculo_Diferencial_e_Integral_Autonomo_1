@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cálculo Diferencial e Integral: Funciones y Teoremas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1207;
+    --parchment: #fdf8f0;
+    --cream: #f5edda;
+    --gold: #c8963e;
+    --gold-light: #e8b96a;
+    --rust: #8b3a2a;
+    --teal: #1e6b6b;
+    --teal-light: #2e9090;
+    --muted: #6b5e4a;
+    --rule: #d4c4a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 60px 40px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 31px, var(--rule) 31px, var(--rule) 32px),
+      linear-gradient(135deg, #fdf8f0 0%, #f0e6cc 50%, #fdf8f0 100%);
+    border-bottom: 4px double var(--gold);
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 1px solid var(--gold);
+    pointer-events: none;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    inset: 26px;
+    border: 1px solid var(--rule);
+    pointer-events: none;
+  }
+
+  .cover-ornament {
+    font-size: 2.5rem;
+    color: var(--gold);
+    letter-spacing: 0.5em;
+    margin-bottom: 20px;
+    animation: fadeIn 1s ease;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: slideUp 0.8s ease;
+  }
+
+  .cover-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    color: var(--muted);
+    margin-bottom: 40px;
+    animation: slideUp 1s ease;
+  }
+
+  .cover-rule {
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 30px;
+  }
+
+  .cover-toc {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .cover-tag {
+    padding: 6px 18px;
+    border: 1px solid var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeIn 1.5s ease;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  nav a {
+    color: var(--gold-light);
+    text-decoration: none;
+    padding: 12px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+    border-right: 1px solid #333;
+  }
+
+  nav a:hover { background: var(--gold); color: var(--ink); }
+
+  /* ── SECTIONS ── */
+  .section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 40px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--rule);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ── FUNCTION CARDS ── */
+  .func-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 28px;
+  }
+
+  .func-card {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--teal);
+    padding: 24px;
+    position: relative;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .func-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+  }
+
+  .func-card:nth-child(2) { border-top-color: var(--gold); }
+  .func-card:nth-child(3) { border-top-color: var(--rust); }
+  .func-card:nth-child(4) { border-top-color: #6b3e8b; }
+  .func-card:nth-child(5) { border-top-color: #2e7d32; }
+  .func-card:nth-child(6) { border-top-color: #1565c0; }
+
+  .func-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .func-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .func-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 8px 14px;
+    margin-bottom: 16px;
+    display: inline-block;
+  }
+
+  .func-info {
+    margin-top: 12px;
+  }
+
+  .func-info dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .func-info dd {
+    font-size: 0.95rem;
+    padding-left: 10px;
+    border-left: 2px solid var(--rule);
+    margin-top: 3px;
+  }
+
+  .canvas-wrap {
+    margin: 16px 0 4px;
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 6px;
+    height: 160px;
+    position: relative;
+  }
+
+  .canvas-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* ── THEOREMS ── */
+  .theorem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+  }
+
+  .theorem-block {
+    border-left: 4px solid var(--teal);
+    padding-left: 28px;
+    position: relative;
+  }
+
+  .theorem-block:nth-child(2) { border-left-color: var(--gold); }
+  .theorem-block:nth-child(3) { border-left-color: var(--rust); }
+  .theorem-block:nth-child(4) { border-left-color: #6b3e8b; }
+
+  .theorem-block::before {
+    content: attr(data-letter);
+    position: absolute;
+    left: -22px;
+    top: -6px;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--rule);
+    line-height: 1;
+  }
+
+  .theorem-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .theorem-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .theorem-statement {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    font-style: italic;
+    font-size: 1rem;
+  }
+
+  .proof-block {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 22px 26px;
+  }
+
+  .proof-block h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .theorem-block:nth-child(2) .proof-block h4 { color: var(--gold); }
+  .theorem-block:nth-child(3) .proof-block h4 { color: var(--rust); }
+  .theorem-block:nth-child(4) .proof-block h4 { color: #6b3e8b; }
+
+  .proof-step {
+    margin-bottom: 14px;
+    padding-left: 16px;
+    border-left: 2px solid var(--rule);
+    font-size: 0.96rem;
+  }
+
+  .proof-step strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .math-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    background: #f8f4ec;
+    border: 1px solid var(--rule);
+    padding: 8px 14px;
+    margin: 8px 0;
+    overflow-x: auto;
+    white-space: pre;
+    display: block;
+  }
+
+  .qed {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    background: var(--ink);
+    color: var(--rule);
+    border-top: 3px solid var(--gold);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Interval badges */
+  .interval-badge {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    margin: 2px 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .func-card:nth-child(2) .interval-badge { background: #8a6a00; }
+  .func-card:nth-child(3) .interval-badge { background: var(--rust); }
+  .func-card:nth-child(4) .interval-badge { background: #6b3e8b; }
+  .func-card:nth-child(5) .interval-badge { background: #2e7d32; }
+  .func-card:nth-child(6) .interval-badge { background: #1565c0; }
+
+  @media (max-width: 600px) {
+    .func-grid { grid-template-columns: 1fr; }
+    .section { padding: 40px 16px; }
+    .theorem-block { padding-left: 18px; }
+    .theorem-block::before { left: -18px; font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ──────────── COVER ──────────── -->
+<div class="cover">
+  <div class="cover-ornament">✦ ✦ ✦</div>
+  <h1 class="cover-title">Cálculo Diferencial e Integral</h1>
+  <p class="cover-subtitle">Funciones Fundamentales & Teoremas de Diferenciabilidad</p>
+  <div class="cover-rule"></div>
+  <p style="color:var(--muted);font-style:italic;margin-bottom:8px;">
+    Seis funciones esenciales · Cuatro demostraciones formales
+  </p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;letter-spacing:0.12em;color:var(--gold);margin-bottom:24px;">
+    Elaborado por Tony Acevedo
+  </p>
+  <div class="cover-toc">
+    <span class="cover-tag">Valor Absoluto</span>
+    <span class="cover-tag">Trigonométricas</span>
+    <span class="cover-tag">Exponencial</span>
+    <span class="cover-tag">Logaritmo</span>
+    <span class="cover-tag">Teoremas</span>
+  </div>
+</div>
+
+<!-- ──────────── NAV ──────────── -->
+<nav>
+  <a href="#funciones">§1 Funciones</a>
+  <a href="#teo-a">§2a Diferenciabilidad → Continuidad</a>
+  <a href="#teo-b">§2b Regla del Producto</a>
+  <a href="#teo-c">§2c Regla del Cociente</a>
+  <a href="#teo-d">§2d Polinomios y Racionales</a>
+</nav>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SECCIÓN 1: FUNCIONES                      -->
+<!-- ══════════════════════════════════════════ -->
+<section id="funciones" class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Las Seis Funciones Fundamentales</h2>
+  </div>
+
+  <div class="func-grid">
+
+    <!-- 1. VALOR ABSOLUTO -->
+    <div class="func-card reveal">
+      <div class="func-label">Función 1</div>
+      <div class="func-name">Valor Absoluto</div>
+      <div class="func-formula">f(x) = |x|</div>
+      <div class="canvas-wrap"><canvas id="c1"></canvas></div>
+      <dl class="func-info">
+        <dt>Definición</dt>
+        <dd>
+          f(x) = x &nbsp;si x ≥ 0<br>
+          f(x) = −x &nbsp;si x &lt; 0
+        </dd>
+        <dt>Dominio</dt>
+        <dd>ℝ = (−∞, +∞)</dd>
+        <dt>Continuidad</dt>
+        <dd>
+          <span class="interval-badge">(−∞, +∞)</span><br>
+          Continua en todo ℝ. Sin embargo,
+          <em>no es diferenciable en x = 0</em> (esquina aguda).
+        </dd>
+      </dl>
+    </div>
+
+    <!-- 2. SENO -->
+    <div class="func-card reveal">
+      <div class="func-label">Función 2</div>
+      <div class="func-name">Seno</div>
+      <div class="func-formula">f(x) = sen(x)</div>
+      <div class="canvas-wrap"><canvas id="c2"></canvas></div>
+      <dl class="func-info">
+        <dt>Definición</dt>
+        <dd>Razón entre el cateto opuesto y la hipotenusa en un triángulo rectángulo; extendida a todos los reales mediante la circunferencia unitaria.</dd>
+        <dt>Dominio</dt>
+        <dd>ℝ = (−∞, +∞)</dd>
+        <dt>Continuidad</dt>
+        <dd>
+          <span class="interval-badge">(−∞, +∞)</span><br>
+          Continua y diferenciable en todo ℝ. Período: 2π.
+        </dd>
+      </dl>
+    </div>
+
+    <!-- 3. COSENO -->
+    <div class="func-card reveal">
+      <div class="func-label">Función 3</div>
+      <div class="func-name">Coseno</div>
+      <div class="func-formula">f(x) = cos(x)</div>
+      <div class="canvas-wrap"><canvas id="c3"></canvas></div>
+      <dl class="func-info">
+        <dt>Definición</dt>
+        <dd>Razón entre el cateto adyacente y la hipotenusa; coordenada x del punto en la circunferencia unitaria correspondiente al ángulo x.</dd>
+        <dt>Dominio</dt>
+        <dd>ℝ = (−∞, +∞)</dd>
+        <dt>Continuidad</dt>
+        <dd>
+          <span class="interval-badge">(−∞, +∞)</span><br>
+          Continua y diferenciable en todo ℝ. Período: 2π.
+        </dd>
+      </dl>
+    </div>
+
+    <!-- 4. TANGENTE -->
+    <div class="func-card reveal">
+      <div class="func-label">Función 4</div>
+      <div class="func-name">Tangente</div>
+      <div class="func-formula">f(x) = tan(x)</div>
+      <div class="canvas-wrap"><canvas id="c4"></canvas></div>
+      <dl class="func-info">
+        <dt>Definición</dt>
+        <dd>tan(x) = sen(x) / cos(x). Indefinida cuando cos(x) = 0.</dd>
+        <dt>Dominio</dt>
+        <dd>ℝ − { π/2 + nπ : n ∈ ℤ }</dd>
+        <dt>Continuidad</dt>
+        <dd>
+          <span class="interval-badge">…(−3π/2,−π/2)</span>
+          <span class="interval-badge">(−π/2, π/2)</span>
+          <span class="interval-badge">(π/2, 3π/2)…</span><br>
+          Continua en cada intervalo del dominio; asíntotas verticales en x = π/2 + nπ.
+        </dd>
+      </dl>
+    </div>
+
+    <!-- 5. EXPONENCIAL -->
+    <div class="func-card reveal">
+      <div class="func-label">Función 5</div>
+      <div class="func-name">Exponencial Natural</div>
+      <div class="func-formula">f(x) = eˣ</div>
+      <div class="canvas-wrap"><canvas id="c5"></canvas></div>
+      <dl class="func-info">
+        <dt>Definición</dt>
+        <dd>Función exponencial de base e ≈ 2.71828 (número de Euler). Es la única función cuya derivada es ella misma: (eˣ)' = eˣ.</dd>
+        <dt>Dominio</dt>
+        <dd>ℝ = (−∞, +∞)</dd>
+        <dt>Continuidad</dt>
+        <dd>
+          <span class="interval-badge">(−∞, +∞)</span><br>
+          Continua y diferenciable en todo ℝ. Rango: (0, +∞).
+        </dd>
+      </dl>
+    </div>
+
+    <!-- 6. LOGARITMO NATURAL -->
+    <div class="func-card reveal">
+      <div class="func-label">Función 6</div>
+      <div class="func-name">Logaritmo Natural</div>
+      <div class="func-formula">f(x) = ln(x)</div>
+      <div class="canvas-wrap"><canvas id="c6"></canvas></div>
+      <dl class="func-info">
+        <dt>Definición</dt>
+        <dd>Inversa de eˣ. ln(x) es el exponente al que debe elevarse e para obtener x. También: ln(x) = ∫₁ˣ (1/t) dt.</dd>
+        <dt>Dominio</dt>
+        <dd>(0, +∞)</dd>
+        <dt>Continuidad</dt>
+        <dd>
+          <span class="interval-badge">(0, +∞)</span><br>
+          Continua y diferenciable en todo su dominio. Asíntota vertical en x = 0.
+        </dd>
+      </dl>
+    </div>
+
+  </div><!-- /func-grid -->
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SECCIÓN 2: TEOREMAS                       -->
+<!-- ══════════════════════════════════════════ -->
+<section id="teoremas" class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Cuatro Teoremas Fundamentales</h2>
+  </div>
+
+  <div class="theorem-list">
+
+    <!-- ── TEOREMA A ── -->
+    <div id="teo-a" class="theorem-block reveal" data-letter="a">
+      <div class="theorem-title">Diferenciabilidad implica Continuidad</div>
+      <div class="theorem-subtitle">Teorema — Condición necesaria</div>
+
+      <div class="theorem-statement">
+        <strong>Enunciado:</strong> Si <em>f</em> es diferenciable en un punto particular <em>c</em>,
+        entonces <em>f</em> es continua en <em>c</em>.
+      </div>
+
+      <div class="proof-block">
+        <h4>Demostración</h4>
+
+        <div class="proof-step">
+          <strong>Hipótesis</strong>
+          f es diferenciable en c, es decir, existe el límite:
+          <code class="math-line">f'(c) = lím[h→0]  [f(c+h) − f(c)] / h</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 1 — Reescritura de f(c+h) − f(c)</strong>
+          Para h ≠ 0, multiplicamos y dividimos por h:
+          <code class="math-line">f(c+h) − f(c) = [ (f(c+h)−f(c)) / h ] · h</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 2 — Límite cuando h → 0</strong>
+          Aplicamos propiedades de límites:
+          <code class="math-line">lím[h→0] [f(c+h)−f(c)]
+  = lím[h→0] { [(f(c+h)−f(c))/h] · h }
+  = lím[h→0] [(f(c+h)−f(c))/h]  ·  lím[h→0] h
+  = f'(c) · 0
+  = 0</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 3 — Continuidad</strong>
+          Entonces:
+          <code class="math-line">lím[h→0] f(c+h) = f(c) + 0 = f(c)</code>
+          Sustituyendo x = c + h (cuando h → 0, x → c):
+          <code class="math-line">lím[x→c] f(x) = f(c)</code>
+          Esta es exactamente la definición de continuidad de f en c.
+        </div>
+
+        <div class="proof-step">
+          <strong>Conclusión</strong>
+          Luego, f es continua en c. &nbsp;
+          <em>Nota importante:</em> El recíproco es falso: f(x) = |x| es continua en 0, pero no diferenciable allí.
+        </div>
+
+        <div class="qed">∎</div>
+      </div>
+    </div>
+
+    <!-- ── TEOREMA B ── -->
+    <div id="teo-b" class="theorem-block reveal" data-letter="b">
+      <div class="theorem-title">Regla del Producto</div>
+      <div class="theorem-subtitle">Teorema — Derivada del producto de dos funciones</div>
+
+      <div class="theorem-statement">
+        <strong>Enunciado:</strong> Si <em>f</em> y <em>g</em> son diferenciables en <em>x</em>, entonces
+        su producto <em>f · g</em> también es diferenciable en <em>x</em>, y se cumple:
+        <br><br>
+        &emsp; <strong>(f · g)'(x) = f'(x)·g(x) + f(x)·g'(x)</strong>
+      </div>
+
+      <div class="proof-block">
+        <h4>Demostración</h4>
+
+        <div class="proof-step">
+          <strong>Definición de derivada del producto</strong>
+          <code class="math-line">(f·g)'(x) = lím[h→0]  [f(x+h)·g(x+h) − f(x)·g(x)] / h</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 1 — Truco algebraico: sumamos y restamos f(x+h)·g(x)</strong>
+          <code class="math-line">= lím[h→0]  [f(x+h)·g(x+h) − f(x+h)·g(x) + f(x+h)·g(x) − f(x)·g(x)] / h</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 2 — Separamos en dos fracciones</strong>
+          <code class="math-line">= lím[h→0] f(x+h)·[g(x+h)−g(x)]/h  +  lím[h→0] [f(x+h)−f(x)]/h · g(x)</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 3 — Aplicamos límites conocidos</strong>
+          Como f es diferenciable en x, también es continua en x, por lo que:
+          <code class="math-line">lím[h→0] f(x+h) = f(x)</code>
+          Además reconocemos las definiciones de f'(x) y g'(x):
+          <code class="math-line">lím[h→0] [f(x+h)−f(x)]/h = f'(x)
+lím[h→0] [g(x+h)−g(x)]/h = g'(x)</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 4 — Resultado final</strong>
+          <code class="math-line">(f·g)'(x) = f(x)·g'(x) + f'(x)·g(x)</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Ejemplo de aplicación</strong>
+          Sea h(x) = x²·sen(x).<br>
+          h'(x) = 2x·sen(x) + x²·cos(x)
+        </div>
+
+        <div class="qed">∎</div>
+      </div>
+    </div>
+
+    <!-- ── TEOREMA C ── -->
+    <div id="teo-c" class="theorem-block reveal" data-letter="c">
+      <div class="theorem-title">Regla del Cociente</div>
+      <div class="theorem-subtitle">Teorema — Derivada del cociente de dos funciones</div>
+
+      <div class="theorem-statement">
+        <strong>Enunciado:</strong> Si <em>f</em> y <em>g</em> son diferenciables en <em>x</em>
+        y <em>g(x) ≠ 0</em>, entonces el cociente <em>f / g</em> es diferenciable en <em>x</em>:
+        <br><br>
+        &emsp; <strong>(f / g)'(x) = [f'(x)·g(x) − f(x)·g'(x)] / [g(x)]²</strong>
+      </div>
+
+      <div class="proof-block">
+        <h4>Demostración</h4>
+
+        <div class="proof-step">
+          <strong>Definición de derivada del cociente</strong>
+          <code class="math-line">(f/g)'(x) = lím[h→0]  [ f(x+h)/g(x+h) − f(x)/g(x) ] / h</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 1 — Denominador común en el numerador</strong>
+          <code class="math-line">= lím[h→0]  [f(x+h)·g(x) − f(x)·g(x+h)] / [h · g(x+h) · g(x)]</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 2 — Sumamos y restamos f(x)·g(x) en el numerador</strong>
+          <code class="math-line">Numerador:
+f(x+h)·g(x) − f(x)·g(x) − f(x)·g(x+h) + f(x)·g(x)
+
+= g(x)·[f(x+h)−f(x)] − f(x)·[g(x+h)−g(x)]</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 3 — Dividimos por h y tomamos límite</strong>
+          <code class="math-line">= lím[h→0]  { g(x)·[f(x+h)−f(x)]/h − f(x)·[g(x+h)−g(x)]/h }
+             ──────────────────────────────────────────────
+                              g(x+h)·g(x)</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Paso 4 — Reconocemos derivadas y continuidad de g</strong>
+          Puesto que g es diferenciable, es continua, por lo que lím g(x+h) = g(x):
+          <code class="math-line">(f/g)'(x) = [ g(x)·f'(x) − f(x)·g'(x) ] / [g(x)]²</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Ejemplo de aplicación</strong>
+          Sea h(x) = tan(x) = sen(x)/cos(x).<br>
+          h'(x) = [cos(x)·cos(x) − sen(x)·(−sen(x))] / cos²(x)<br>
+          &ensp;&ensp;&ensp;&ensp; = [cos²(x) + sen²(x)] / cos²(x) = 1/cos²(x) = sec²(x)
+        </div>
+
+        <div class="qed">∎</div>
+      </div>
+    </div>
+
+    <!-- ── TEOREMA D ── -->
+    <div id="teo-d" class="theorem-block reveal" data-letter="d">
+      <div class="theorem-title">Diferenciabilidad de Polinomios y Funciones Racionales</div>
+      <div class="theorem-subtitle">Teorema — Clases de funciones diferenciables</div>
+
+      <div class="theorem-statement">
+        <strong>Enunciado:</strong> Todo polinomio es diferenciable en ℝ.
+        Toda función racional es diferenciable en cada punto de su dominio
+        (donde el denominador no se anula).
+      </div>
+
+      <div class="proof-block">
+        <h4>Demostración — Parte I: Polinomios</h4>
+
+        <div class="proof-step">
+          <strong>Lema base — Derivada de xⁿ</strong>
+          Mostramos que d/dx[xⁿ] = n·xⁿ⁻¹ por definición:
+          <code class="math-line">d/dx[xⁿ] = lím[h→0] [(x+h)ⁿ − xⁿ] / h
+
+Usando el Binomio de Newton:
+(x+h)ⁿ = xⁿ + n·xⁿ⁻¹·h + C(n,2)·xⁿ⁻²·h² + … + hⁿ
+
+∴ [(x+h)ⁿ − xⁿ] / h = n·xⁿ⁻¹ + C(n,2)·xⁿ⁻²·h + … + hⁿ⁻¹
+
+Tomando lím[h→0]: d/dx[xⁿ] = n·xⁿ⁻¹  ✓</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Lema — Derivada de una constante</strong>
+          <code class="math-line">d/dx[c] = lím[h→0] [c − c] / h = lím[h→0] 0 = 0  ✓</code>
+        </div>
+
+        <div class="proof-step">
+          <strong>Construcción del polinomio general</strong>
+          Sea p(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + … + a₁x + a₀.
+          Usando linealidad de la derivada y los lemas anteriores:
+          <code class="math-line">p'(x) = n·aₙ·xⁿ⁻¹ + (n−1)·aₙ₋₁·xⁿ⁻² + … + a₁</code>
+          Este resultado existe para todo x ∈ ℝ, luego p es diferenciable en ℝ.
+        </div>
+
+        <h4 style="margin-top:24px;">Demostración — Parte II: Funciones Racionales</h4>
+
+        <div class="proof-step">
+          <strong>Definición</strong>
+          Una función racional tiene la forma r(x) = p(x)/q(x),
+          donde p(x) y q(x) son polinomios y Dom(r) = { x ∈ ℝ : q(x) ≠ 0 }.
+        </div>
+
+        <div class="proof-step">
+          <strong>Argumento</strong>
+          Por la Parte I, p y q son diferenciables en ℝ.
+          Si q(c) ≠ 0 (c está en el dominio de r), podemos aplicar
+          la Regla del Cociente (Teorema c):
+          <code class="math-line">r'(c) = [p'(c)·q(c) − p(c)·q'(c)] / [q(c)]²</code>
+          Esta expresión existe y es finita, ya que q(c) ≠ 0.
+          Luego r es diferenciable en c.
+        </div>
+
+        <div class="proof-step">
+          <strong>Conclusión</strong>
+          Como c fue un punto arbitrario del dominio de r, toda función racional
+          es diferenciable en todo su dominio.
+          <code class="math-line">Ejemplo: r(x) = (x²+1)/(x−3),  Dom = ℝ\{3}
+r'(x) = [2x(x−3) − (x²+1)·1] / (x−3)²
+       = (x²−6x−1) / (x−3)²</code>
+        </div>
+
+        <div class="qed">∎</div>
+      </div>
+    </div>
+
+  </div><!-- /theorem-list -->
+</section>
+
+<footer>
+  Cálculo Diferencial e Integral &nbsp;·&nbsp; Funciones y Teoremas &nbsp;·&nbsp;
+  Dominio · Continuidad · Diferenciabilidad &nbsp;·&nbsp; Elaborado por Tony Acevedo
+</footer>
+
+<!-- ──────────── SCRIPTS ──────────── -->
+<script>
+/* ─── Scroll reveal ─── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ─── Chart helpers ─── */
+const COLORS = {
+  teal: '#1e6b6b',
+  gold: '#c8963e',
+  rust: '#8b3a2a',
+  purple: '#6b3e8b',
+  green: '#2e7d32',
+  blue: '#1565c0'
+};
+
+function makeChart(id, labels, datasets, yMin, yMax) {
+  const ctx = document.getElementById(id).getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800 },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      elements: { point: { radius: 0 }, line: { tension: 0.35, borderWidth: 2 } },
+      scales: {
+        x: {
+          ticks: { maxTicksLimit: 7, font: { family:'JetBrains Mono', size:9 }, color:'#6b5e4a' },
+          grid: { color: '#e8ddc8' }
+        },
+        y: {
+          min: yMin, max: yMax,
+          ticks: { maxTicksLimit: 6, font: { family:'JetBrains Mono', size:9 }, color:'#6b5e4a' },
+          grid: { color: '#e8ddc8' }
+        }
+      }
+    }
+  });
+}
+
+/* ─── Range generator ─── */
+function range(a, b, n) {
+  const arr = [], step = (b-a)/n;
+  for (let i=0;i<=n;i++) arr.push(+(a + i*step).toFixed(4));
+  return arr;
+}
+
+/* ── 1. Valor Absoluto ── */
+const xs1 = range(-4, 4, 200);
+makeChart('c1',
+  xs1.map(x=>x.toFixed(1)),
+  [{ data: xs1.map(x=>Math.abs(x)), borderColor: COLORS.teal, fill: false }],
+  0, 4
+);
+
+/* ── 2. Seno ── */
+const xs2 = range(-2*Math.PI, 2*Math.PI, 300);
+makeChart('c2',
+  xs2.map(x=>(x/Math.PI).toFixed(2)+'π'),
+  [{ data: xs2.map(x=>Math.sin(x)), borderColor: COLORS.gold, fill: false }],
+  -1.5, 1.5
+);
+
+/* ── 3. Coseno ── */
+const xs3 = range(-2*Math.PI, 2*Math.PI, 300);
+makeChart('c3',
+  xs3.map(x=>(x/Math.PI).toFixed(2)+'π'),
+  [{ data: xs3.map(x=>Math.cos(x)), borderColor: COLORS.rust, fill: false }],
+  -1.5, 1.5
+);
+
+/* ── 4. Tangente (segmented to avoid inf jumps) ── */
+const xs4 = range(-1.4, 1.4, 200);
+const ys4 = xs4.map(x => {
+  const t = Math.tan(x);
+  return (Math.abs(t) > 8) ? null : t;
+});
+makeChart('c4',
+  xs4.map(x=>x.toFixed(2)),
+  [{ data: ys4, borderColor: '#6b3e8b', fill: false, spanGaps: false }],
+  -8, 8
+);
+
+/* ── 5. Exponencial ── */
+const xs5 = range(-3, 3, 200);
+makeChart('c5',
+  xs5.map(x=>x.toFixed(1)),
+  [{ data: xs5.map(x=>Math.exp(x)), borderColor: COLORS.green, fill: false }],
+  0, 20
+);
+
+/* ── 6. Logaritmo natural ── */
+const xs6 = range(0.05, 6, 200);
+makeChart('c6',
+  xs6.map(x=>x.toFixed(1)),
+  [{ data: xs6.map(x=>Math.log(x)), borderColor: COLORS.blue, fill: false }],
+  -3, 2
+);
+</script>
+
+</body>
+</html>
